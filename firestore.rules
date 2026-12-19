@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Reusable Hardened Primitives ----
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isRootAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'pridezenithenterprises@gmail.com';
+    }
+
+    function isAdmin() {
+      return isRootAdmin()
+        || (isVerifiedUser()
+            && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isSafeImageUrl(url, maxLen) {
+      return url is string
+        && url.size() >= 10
+        && url.size() <= maxLen
+        && url.matches('^(https://[^\\s]+|data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+)$');
+    }
+
+    function isValidCategory(category) {
+      return category in [
+        'Railway LED Flanges',
+        'Station Branding',
+        'Unipoles',
+        'Outdoor Hoardings',
+        'Glow Sign Boards',
+        'Transit Advertising',
+        'Highway Advertising'
+      ];
+    }
+
+    // ---- Validation Blueprints (called on both create and update) ----
+    function isValidPortfolioPhoto(data) {
+      return data.keys().hasAll([
+          'title',
+          'category',
+          'location',
+          'description',
+          'imageUrl',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'category',
+          'location',
+          'description',
+          'imageUrl',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.category is string && isValidCategory(data.category)
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 120
+        && data.description is string && data.description.size() <= 400
+        && isSafeImageUrl(data.imageUrl, 250000)
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFeaturedLocationPhoto(data, locationId) {
+      return data.keys().hasAll(['locationId', 'imageUrl', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['locationId', 'imageUrl', 'updatedBy', 'updatedAt'])
+        && data.locationId is string
+        && data.locationId.size() >= 2
+        && data.locationId.size() <= 80
+        && data.locationId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.locationId == locationId
+        && isSafeImageUrl(data.imageUrl, 250000)
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClientLogo(data) {
+      return data.keys().hasAll(['name', 'logoUrl', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'sector', 'logoUrl', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && (!('sector' in data) || (data.sector is string && data.sector.size() <= 80))
+        && isSafeImageUrl(data.logoUrl, 100000)
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && data.uid is string && data.uid == adminUid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+
+    // 1. Portfolio Site Photos (Public Read, Admin-Only Write)
+    match /portfolioPhotos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(photoId)
+        && isValidPortfolioPhoto(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(photoId)
+        && isValidPortfolioPhoto(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'location',
+          'description',
+          'imageUrl',
+          'updatedAt'
+        ])
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(photoId)
+        && isAdmin();
+    }
+
+    // 2. Featured Location Photo Overrides (Public Read, Admin-Only Write)
+    match /featuredLocationPhotos/{locationId} {
+      allow get: if isValidId(locationId);
+      allow list: if true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(locationId)
+        && isValidFeaturedLocationPhoto(incoming(), locationId)
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(locationId)
+        && isValidFeaturedLocationPhoto(incoming(), locationId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'imageUrl',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && incoming().locationId == existing().locationId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(locationId)
+        && isAdmin();
+    }
+
+    // 3. Verified Client Brand Logos (Public Read, Admin-Only Write)
+    match /clientLogos/{logoId} {
+      allow get: if isValidId(logoId);
+      allow list: if true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(logoId)
+        && isValidClientLogo(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(logoId)
+        && isValidClientLogo(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'sector',
+          'logoUrl',
+          'updatedAt'
+        ])
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(logoId)
+        && isAdmin();
+    }
+
+    // 4. Delegated Admins (PII-isolated; only Root Admin can manage)
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser()
+        && isValidId(adminUid)
+        && (request.auth.uid == adminUid || isRootAdmin());
+      allow list: if isRootAdmin();
+
+      allow create: if isRootAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().createdAt == request.time;
+
+      allow update: if isRootAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email'])
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if isRootAdmin() && isValidId(adminUid);
+    }
+  }
+}

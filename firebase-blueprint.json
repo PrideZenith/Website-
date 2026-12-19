@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "PortfolioPhoto": {
+      "title": "PortfolioPhoto",
+      "description": "Admin-uploaded actual site photograph displayed in the PZE Advertising Portfolio gallery.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Title of the outdoor or transit advertising installation.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Media format category.",
+          "enum": [
+            "Railway LED Flanges",
+            "Station Branding",
+            "Unipoles",
+            "Outdoor Hoardings",
+            "Glow Sign Boards",
+            "Transit Advertising",
+            "Highway Advertising"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "description": "City, station, or corridor name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief description or site placement specification.",
+          "maxLength": 400
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Safe HTTPS image URL or compressed base64 raster data URL.",
+          "minLength": 10,
+          "maxLength": 250000,
+          "pattern": "^(https://[^\\s]+|data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the admin who created this entry.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["title", "category", "location", "description", "imageUrl", "createdBy", "createdAt", "updatedAt"]
+    },
+    "FeaturedLocationPhoto": {
+      "title": "FeaturedLocationPhoto",
+      "description": "Admin-managed photograph override for a featured advertising location card.",
+      "type": "object",
+      "properties": {
+        "locationId": {
+          "type": "string",
+          "description": "Identifier matching the featured location document ID.",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Safe HTTPS image URL or compressed base64 raster data URL.",
+          "minLength": 10,
+          "maxLength": 250000,
+          "pattern": "^(https://[^\\s]+|data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin who last updated this photo.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["locationId", "imageUrl", "updatedBy", "updatedAt"]
+    },
+    "ClientLogo": {
+      "title": "ClientLogo",
+      "description": "Admin-uploaded verified client or brand partner logo.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Client or brand display name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sector": {
+          "type": "string",
+          "description": "Optional industry sector or campaign note.",
+          "maxLength": 80
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "Safe HTTPS image URL or compressed base64 raster data URL.",
+          "minLength": 10,
+          "maxLength": 100000,
+          "pattern": "^(https://[^\\s]+|data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the admin who added this logo.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["name", "logoUrl", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Delegated admin authorization record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the delegated admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the delegated admin.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when granted admin access."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/portfolioPhotos/{photoId}": {
+      "schema": { "$ref": "#/entities/PortfolioPhoto" },
+      "description": "Publicly readable, admin-writable collection of uploaded portfolio site photographs."
+    },
+    "/featuredLocationPhotos/{locationId}": {
+      "schema": { "$ref": "#/entities/FeaturedLocationPhoto" },
+      "description": "Publicly readable, admin-writable overrides for featured advertising location photographs."
+    },
+    "/clientLogos/{logoId}": {
+      "schema": { "$ref": "#/entities/ClientLogo" },
+      "description": "Publicly readable, admin-writable collection of verified client brand logos."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Root-admin managed list of delegated admin UIDs. Never publicly readable."
+    }
+  }
+}

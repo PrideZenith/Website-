@@ -1,0 +1,6 @@
+{
+  "name": "Pride Zenith Enterprises (PZE)",
+  "description": "PAN India Outdoor Advertising & Transit Media Solutions Since 2015. Railway station advertising, LED flanges, unipoles, hoardings, and nationwide brand visibility.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
