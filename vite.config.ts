@@ -28,6 +28,17 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'fix-asset-paths-for-gh-pages',
+        apply: 'build',
+        transform(code, id) {
+          if (id.endsWith('.tsx') || id.endsWith('.ts') || id.endsWith('.jsx') || id.endsWith('.js')) {
+            return code
+              .replace(/(['"`])\/src\/assets\//g, '$1/Website-/src/assets/')
+              .replace(/(['"`])\/assets\//g, '$1/Website-/assets/');
+          }
+        },
+      },
     ],
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
