@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/Website-/',
+    base: '/',
     plugins: [
       react(),
       tailwindcss(),
@@ -25,17 +25,6 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
-      {
-        name: 'fix-asset-paths-for-gh-pages',
-        apply: 'build',
-        transform(code, id) {
-          if (id.endsWith('.tsx') || id.endsWith('.ts') || id.endsWith('.jsx') || id.endsWith('.js')) {
-            return code
-              .replace(/(['"`])\/src\/assets\//g, '$1/Website-/src/assets/')
-              .replace(/(['"`])\/assets\//g, '$1/Website-/assets/');
           }
         },
       },
