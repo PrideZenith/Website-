@@ -1252,3 +1252,98 @@ export const WHY_CHOOSE_PZE: AdvantageItem[] = [
     iconKey: 'sliders',
   },
 ];
+
+export interface VerifiedClientLogo {
+  id: string;
+  name: string;
+  sector?: string;
+  logoUrl: string;
+}
+
+export const VERIFIED_CLIENT_LOGOS: VerifiedClientLogo[] = [
+  {
+    id: 'client-lic-india',
+    name: 'LIC of India',
+    sector: 'Insurance',
+    logoUrl: '/assets/aistudio/image_53c35812.png',
+  },
+  {
+    id: 'client-bank-of-india',
+    name: 'Bank of India',
+    sector: 'Banking',
+    logoUrl: '/assets/aistudio/image_169c377d.png',
+  },
+  {
+    id: 'client-canara-bank',
+    name: 'Canara Bank',
+    sector: 'Banking',
+    logoUrl: '/assets/aistudio/image_12ebb175.png',
+  },
+  {
+    id: 'client-jk-super-cement',
+    name: 'JK Super Cement',
+    sector: 'Cement & Construction',
+    logoUrl: '/assets/aistudio/image_3fff0a8c.png',
+  },
+  {
+    id: 'client-rhl-gold',
+    name: 'RHL Gold',
+    sector: 'Steel & Construction',
+    logoUrl: '/assets/aistudio/image_1a8a08b8.png',
+  },
+  {
+    id: 'client-gla-university',
+    name: 'GLA University',
+    sector: 'Education',
+    logoUrl: '/assets/aistudio/image_b50cce70.png',
+  },
+  {
+    id: 'client-sanskriti-university',
+    name: 'Sanskriti University',
+    sector: 'Education',
+    logoUrl: '/assets/aistudio/image_38e78617.png',
+  },
+  {
+    id: 'client-sharda-university',
+    name: 'Sharda University',
+    sector: 'Education',
+    logoUrl: '/assets/aistudio/image_2dd0270e.png',
+  },
+  {
+    id: 'client-arora-nursing-home',
+    name: 'Arora Nursing Home',
+    sector: 'Healthcare',
+    logoUrl: '/assets/aistudio/image_e7dfc2f7.png',
+  },
+  {
+    id: 'client-kamlanjai-hospital',
+    name: 'Kamlanjai Hospital',
+    sector: 'Healthcare',
+    logoUrl: '/assets/aistudio/image_83b6b9d7.png',
+  },
+  {
+    id: 'client-gopika-resort',
+    name: 'Gopika Resort',
+    sector: 'Hospitality & Resort',
+    logoUrl: '/assets/aistudio/image_1a999725.png',
+  },
+  {
+    id: 'client-vimal-elaichi',
+    name: 'Vimal Elaichi',
+    sector: 'FMCG',
+    logoUrl: '/assets/aistudio/image_e930cd2d.png',
+  },
+  {
+    id: 'client-blueworld-park',
+    name: 'Blueworld Park',
+    sector: 'Theme Park & Entertainment',
+    logoUrl: '/assets/aistudio/image_4f086fc2.png',
+  },
+  {
+    id: 'client-sr-brand',
+    name: 'SR',
+    sector: 'Brand Collaboration',
+    logoUrl: '/assets/aistudio/image_a7882454.png',
+  },
+];
+

@@ -47,6 +47,7 @@ import {
   PZE_CONTACT,
   PZE_OFFICE_CONTACTS,
   SITE_PHOTO_ASSETS,
+  VERIFIED_CLIENT_LOGOS,
   WHY_CHOOSE_PZE,
 } from './data/pzeData';
 import {
@@ -913,52 +914,31 @@ export default function App() {
               )}
             </div>
 
-            {remoteStore.clientLogos.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-                {remoteStore.clientLogos.map((client) => (
-                  <div
-                    key={client.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-6 flex flex-col items-center justify-center text-center min-h-[140px]"
-                  >
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+              {[...remoteStore.clientLogos, ...VERIFIED_CLIENT_LOGOS].map((client) => (
+                <div
+                  key={client.id}
+                  className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col items-center justify-between text-center hover:border-[#1D4ED8]/40 transition-colors"
+                >
+                  <div className="w-full h-24 sm:h-28 flex items-center justify-center rounded-lg bg-slate-50/60 overflow-hidden p-1.5 mb-3">
                     <img
                       src={client.logoUrl}
                       alt={client.name}
-                      className="max-h-14 max-w-full object-contain mb-3"
+                      loading="lazy"
+                      className="max-h-full max-w-full object-contain"
                     />
-                    <p className="font-display text-sm font-semibold text-[#0B1D3A]">
+                  </div>
+                  <div className="min-w-0 w-full">
+                    <p className="font-display text-sm font-semibold text-[#0B1D3A] leading-snug">
                       {client.name}
                     </p>
                     {client.sector && (
                       <p className="text-xs text-slate-500 mt-0.5">{client.sector}</p>
                     )}
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div className="max-w-2xl">
-                  <h3 className="font-display text-xl font-bold text-[#0B1D3A]">
-                    Verified Client Logo Showcase
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
-                    Pride Zenith Enterprises collaborates with regional and national brands across
-                    retail, banking, telecom, real estate, and FMCG. Verified partner brand logos
-                    are published here by our admin team.
-                  </p>
                 </div>
-
-                {isAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => setAssetModalState({ isOpen: true, tab: 'clients' })}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#0B1D3A] hover:bg-[#17376B] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Upload className="h-4 w-4 text-orange-400" />
-                    Upload Client Logos
-                  </button>
-                )}
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         </section>
 
@@ -1541,10 +1521,17 @@ export default function App() {
               <span aria-hidden="true" className="text-slate-600">
                 ·
               </span>
-              <p>
+              <a
+                href="https://www.instagram.com/koshishm"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors"
+              >
                 Developed by{' '}
-                <span className="font-semibold text-white">Tech Kosys</span>
-              </p>
+                <span className="font-semibold text-white underline decoration-white/30 underline-offset-2 hover:decoration-orange-400">
+                  Tech Kosys
+                </span>
+              </a>
             </div>
           </div>
         </div>
